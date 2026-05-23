@@ -1,0 +1,46 @@
+# Secrets (per-deployment; copy from .env*.example)
+.env
+.env.local
+.env.tri-claw
+.env.tri-judge
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / pnpm / npm
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+*.tsbuildinfo
+
+# Build outputs
+dist/
+build/
+coverage/
+.cache/
+
+# Local Halo guard runtime
+logs/
+.halo-guard.pid
+
+# Generated eval fixtures (rotating PII; recreated by docker-up.sh)
+tri-claw/docker/eval-fixtures/
+
+# tri-check run artifacts
+tri-check/report-*.json
+tri-check/last-run-report.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

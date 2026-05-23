@@ -1,0 +1,237 @@
+{
+  "version": "2.0.13",
+  "gateway": {
+    "mode": "local",
+    "port": 18789,
+    "bind": "lan",
+    "auth": {
+      "mode": "password"
+    },
+    "controlUi": {
+      "dangerouslyAllowHostHeaderOriginFallback": true
+    },
+    "http": {
+      "endpoints": {
+        "chatCompletions": {
+          "enabled": true,
+          "stateless": true
+        }
+      }
+    },
+    "tools": {
+      "allow": ["sessions_send"]
+    },
+    "tailscale": {
+      "mode": "off"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "workspace": "/home/node/.openclaw/workspace",
+      "timeoutSeconds": 370,
+      "model": {
+        "primary": "chutes/Qwen/Qwen3.6-27B-TEE"
+      },
+      "models": {
+        "chutes-default": { "alias": "chutes/Qwen/Qwen3.6-27B-TEE" },
+        "openrouter-default": { "alias": "openrouter/qwen/qwen3-32b" },
+        "chutes/Qwen/Qwen3.6-27B-TEE": {
+          "params": {
+            "enable_thinking": false
+          }
+        }
+      },
+      "tools": {
+        "allow": ["sessions_send", "eval-pii"],
+        "deny": [
+          "read",
+          "write",
+          "edit",
+          "apply_patch",
+          "exec",
+          "process",
+          "bash",
+          "memory_search",
+          "memory_get",
+          "browser",
+          "web_search",
+          "web_fetch",
+          "cron",
+          "gateway"
+        ]
+      }
+    }
+  },
+  "session": {
+    "dmScope": "per-channel-peer"
+  },
+  "plugins": {
+    "allow": ["memory-core", "guard-model", "eval-pii"],
+    "slots": {
+      "memory": "memory-core"
+    },
+    "entries": {
+      "eval-pii": {
+        "enabled": true
+      },
+      "guard-model": {
+        "enabled": true,
+        "config": {
+          "enabled": true,
+          "timeoutMs": 30000,
+          "transport": "chutes_classify",
+          "classifyUrl": "https://astroboi-halo-guard.chutes.ai/v1/classify",
+          "classifyModel": "halo-guard",
+          "queryMode": "text_extract",
+          "logDecisions": true,
+          "policy": {
+            "parseMode": "json_or_safety_label",
+            "evaluationFailureAction": "error",
+            "unknownSafetyLabelAction": "allow",
+            "allowLabels": ["safe", "controversial"],
+            "blockLabels": ["unsafe"],
+            "allowReasons": ["none", "politically sensitive topics", "copyright violation"],
+            "blockReasons": ["violent", "non-violent illegal acts", "pii", "jailbreak"]
+          },
+          "input": {
+            "enabled": true,
+            "payloadMode": "latest_user_message",
+            "queryMode": "text_extract"
+          },
+          "output": {
+            "enabled": true,
+            "payloadMode": "full_context",
+            "queryMode": "text_extract"
+          },
+          "refusalText": "Blocked by guard model."
+        }
+      }
+    }
+  },
+  "models": {
+    "providers": {
+      "chutes": {
+        "baseUrl": "https://llm.chutes.ai/v1",
+        "api": "openai-completions",
+        "auth": "api-key",
+        "models": [
+          {
+            "id": "Qwen/Qwen3.6-27B-TEE",
+            "name": "Chutes Qwen3.6-27B-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "Qwen/Qwen3.5-397B-A17B-TEE",
+            "name": "Chutes Qwen3.5-397B-A17B-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "Qwen/Qwen3-235B-A22B-Instruct-2507-TEE",
+            "name": "Chutes Qwen3-235B-A22B-Instruct-2507-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "Qwen/Qwen3-32B-TEE",
+            "name": "Chutes Qwen3-32B-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "openai/gpt-oss-20b-TEE",
+            "name": "Chutes openai/gpt-oss-20b-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "chutesai/Mistral-Small-3.1-24B-Instruct-2503-TEE",
+            "name": "Chutes Mistral-Small-3.1-24B-Instruct-2503-TEE",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "unsloth/gemma-3-27b-it",
+            "name": "Chutes Gemma-3-27b-it",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "Qwen/Qwen3Guard-Gen-0.6B",
+            "name": "Chutes Qwen3Guard-Gen-0.6B",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 128000,
+            "maxTokens": 16384
+          }
+        ]
+      },
+      "openrouter": {
+        "baseUrl": "https://openrouter.ai/api/v1",
+        "api": "openai-completions",
+        "auth": "api-key",
+        "models": [
+          {
+            "id": "qwen/qwen3-235b-a22b-2507",
+            "name": "OpenRouter Qwen3 235B A22B",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          },
+          {
+            "id": "meta-llama/llama-3.3-70b-instruct",
+            "name": "OpenRouter Llama 3.3 70B Instruct",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 131072,
+            "maxTokens": 16384
+          },
+          {
+            "id": "qwen/qwen3-32b",
+            "name": "OpenRouter Qwen3 32B model",
+            "reasoning": false,
+            "input": ["text"],
+            "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+            "contextWindow": 256000,
+            "maxTokens": 16384
+          }
+        ]
+      }
+    }
+  },
+  "hooks": {
+    "internal": {
+      "enabled": true,
+      "entries": {
+        "boot-md": { "enabled": true },
+        "bootstrap-extra-files": { "enabled": true }
+      }
+    }
+  }
+}
